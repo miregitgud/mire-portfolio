@@ -9,6 +9,11 @@
   --lime: #3ddc84;
   --glow: rgba(61, 220, 132, 0.22);
   --snow: #ffffff;
+  /* darker variants for small text labels: the bright mint/lime fail 4.5:1 on light backgrounds */
+  --mint-text: #0b6b3a;
+  --lime-text: #0b6b3a;
+  --lime-text-dim: #0b6b3a;
+  --focus: #0b6b3a;
 }
 
 /* Dark mode — toggled via data-theme="dark" on <html> */
@@ -18,6 +23,10 @@
   --muted: #8892a0;
   --snow: #12161f;
   --line: rgba(232, 240, 248, 0.08);
+  --mint-text: var(--mint);
+  --lime-text: var(--lime);
+  --lime-text-dim: rgba(61, 220, 132, 0.7);
+  --focus: var(--lime);
 }
 
 [data-theme="dark"] #home {
@@ -31,6 +40,9 @@
   --color-line: var(--line);
   --color-mint: var(--mint);
   --color-lime: var(--lime);
+  --color-mint-text: var(--mint-text);
+  --color-lime-text: var(--lime-text);
+  --color-lime-text-dim: var(--lime-text-dim);
   --color-snow: var(--snow);
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-syne);
@@ -41,7 +53,9 @@ html {
   background: var(--ink);
   color: var(--paper);
   scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
+  /* clear the fixed nav when anchors/snaps land on a section (small screens only, see below) */
+  scroll-padding-top: 3.5rem;
   transition: background 0.3s ease, color 0.3s ease;
 }
 
@@ -61,7 +75,23 @@ body {
 .snap-section {
   min-height: 100dvh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+}
+
+/* Strict snapping only where a section reliably fits the viewport; tall sections on
+   short or narrow screens stay fully reachable with proximity snapping. */
+@media (min-width: 768px) and (min-height: 760px) {
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: 0;
+  }
+  .snap-section {
+    scroll-snap-stop: always;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .android-grid {
@@ -205,6 +235,18 @@ body {
   }
 }
 
+.spin-slow {
+  animation: spin-slow 32s linear infinite;
+  transform-origin: 50% 50%;
+}
+.spin-slow-reverse {
+  animation: spin-slow 20s linear infinite reverse;
+  transform-origin: 50% 50%;
+}
+.fade-drift {
+  animation: fade-drift 9s ease-in-out infinite;
+}
+
 /* Slow full rotation — used for the orbit ring */
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
@@ -265,6 +307,7 @@ a:hover .cv-icon {
   .float-slow,
   .hero-title,
   .spin-slow,
+  .spin-slow-reverse,
   .fade-drift,
   .reveal,
   .page-enter,
@@ -600,14 +643,61 @@ a:hover .cv-icon {
 
 /* ── WIP badge — shown on links with href="#" ─────────────────────────────── */
 .wip-badge {
-  display: inline;
-  margin-left: 0.5em;
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.62em;
-  letter-spacing: 0.18em;
-  text-transform: lowercase;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
   vertical-align: middle;
   color: var(--muted);
-  opacity: 0.6;
   pointer-events: none;
+}
+
+/* Toast for placeholder links (href="#") */
+.unavailable-toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 1.5rem;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+.unavailable-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--lime);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  animation: toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.unavailable-toast__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unavailable-toast { animation: none; }
 }

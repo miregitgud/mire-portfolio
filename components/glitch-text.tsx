@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const GLYPHS = "!<>-_\\/[]{}=+*^?#01";
 
@@ -42,33 +43,31 @@ export function GlitchText({
   reserve = [],
 }: Props) {
   const [cells, setCells] = useState<Cell[]>(() => toCells(text));
-  const [faded, setFaded] = useState(false);
+  // the text the cells last settled on (updated asynchronously, never in an effect body)
+  const [settled, setSettled] = useState(text);
   const shownRef = useRef(text);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const from = shownRef.current;
     if (from === text) return;
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reduced) {
       shownRef.current = text;
-      setCells(toCells(text));
-      setFaded(false);
       return;
     }
 
     // simple crossfade: fade out → swap text → fade in
     if (fade) {
-      setFaded(true);
       const t = window.setTimeout(() => {
         shownRef.current = text;
         setCells(toCells(text));
-        setFaded(false);
+        setSettled(text);
       }, fadeMs);
       return () => window.clearTimeout(t);
     }
 
     // glitch: scramble letter by letter
-    setFaded(false);
     const target = Array.from(text);
     const old = Array.from(from);
 
@@ -105,6 +104,7 @@ export function GlitchText({
       setCells(next);
       if (done) {
         window.clearInterval(id);
+        setSettled(text);
         // restore snap scroll
         html.style.scrollSnapType = "";
       }
@@ -114,12 +114,16 @@ export function GlitchText({
       window.clearInterval(id);
       html.style.scrollSnapType = "";
     };
-  }, [text, fade, fadeMs, stagger, scrambleFrames, frameMs]);
+  }, [text, fade, fadeMs, stagger, scrambleFrames, frameMs, reduced]);
+
+  // reduced motion: swap instantly. Crossfade: dim while the shown text is stale.
+  const shownCells = reduced ? toCells(text) : cells;
+  const faded = !reduced && fade && settled !== text;
 
   // group letters into words so line breaks only happen between words
   const words: { ch: string; glitch: boolean; i: number }[][] = [];
   let current: { ch: string; glitch: boolean; i: number }[] = [];
-  cells.forEach((c, i) => {
+  shownCells.forEach((c, i) => {
     if (c.ch === " ") {
       if (current.length) {
         words.push(current);

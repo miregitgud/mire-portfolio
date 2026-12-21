@@ -1,30 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { nav } from "@/lib/content";
+
+// The theme lives on <html data-theme>. An inline script in the root layout sets it
+// before first paint; this store just mirrors that attribute into React.
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
+const getDark = () => document.documentElement.getAttribute("data-theme") === "dark";
 
 export function Nav() {
   const [active, setActive] = useState("#home");
-  const [dark, setDark] = useState(false);
-
-  // Persist theme across reloads
-  useEffect(() => {
-    const stored = localStorage.getItem("theme");
-    if (stored === "dark") {
-      document.documentElement.setAttribute("data-theme", "dark");
-      setDark(true);
-    }
-  }, []);
+  const dark = useSyncExternalStore(subscribeTheme, getDark, () => false);
 
   function toggleTheme() {
-    const next = !dark;
-    setDark(next);
-    if (next) {
-      document.documentElement.setAttribute("data-theme", "dark");
-      localStorage.setItem("theme", "dark");
-    } else {
+    if (dark) {
       document.documentElement.removeAttribute("data-theme");
       localStorage.setItem("theme", "light");
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem("theme", "dark");
     }
   }
 
@@ -64,7 +65,7 @@ export function Nav() {
               key={item.href}
               href={item.href}
               className={`rounded-full px-2.5 py-1 text-[10px] font-medium tracking-[0.12em] uppercase transition-colors md:px-3.5 md:py-1.5 md:text-[11px] md:tracking-[0.16em] ${
-                on ? "bg-paper text-snow" : "text-paper/55 hover:text-paper hover:underline underline-offset-2"
+                on ? "bg-paper text-snow" : "text-paper/70 hover:text-paper hover:underline underline-offset-2"
               }`}
             >
               <span className="relative">
@@ -81,7 +82,7 @@ export function Nav() {
         <button
           onClick={toggleTheme}
           aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-          className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-lime md:ml-1 md:h-7 md:w-7"
+          className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-lime-text md:ml-1 md:h-7 md:w-7"
         >
           {dark ? (
             /* Sun icon */

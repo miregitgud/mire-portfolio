@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 
 import { certs, contact, disciplines, projects, skills } from "@/lib/content";
 import { Nav } from "@/components/nav";
@@ -12,6 +13,38 @@ import { GlitchText } from "@/components/glitch-text";
 import { DiscordTag } from "@/components/discord-tag";
 import { ContactMascot } from "@/components/contact-mascot";
 import { ExternalLink } from "@/components/external-link";
+
+function SeeDetails({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <span
+      className={`see-details flex items-center font-mono text-[10px] tracking-[0.16em] uppercase opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-40 transition-opacity duration-200 ${className}`}
+      style={style}
+    >
+      See details
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
+        <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>
+    </span>
+  );
+}
+
+const CONTACT_LINKS = [
+  {
+    label: "WhatsApp",
+    href: contact.whatsapp,
+    path: "M12.001 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.424A9.955 9.955 0 0 0 12.001 22C17.524 22 22 17.523 22 12S17.524 2 12.001 2Zm0 1.8a8.2 8.2 0 1 1 0 16.4 8.2 8.2 0 0 1 0-16.4Zm-3.39 3.707c-.207 0-.43.003-.62.012-.198.01-.476.074-.727.35-.252.277-.962.94-.962 2.29 0 1.35.984 2.655 1.122 2.84.137.183 1.907 3.037 4.69 4.136.655.25 1.167.4 1.566.51.658.185 1.258.16 1.732.097.528-.07 1.627-.664 1.857-1.306.23-.64.23-1.19.16-1.305-.068-.114-.252-.183-.528-.32-.277-.137-1.637-.808-1.89-.9-.252-.092-.435-.137-.617.137-.183.275-.71.9-.87 1.085-.16.183-.32.206-.596.069-.275-.138-1.162-.428-2.213-1.365-.818-.73-1.37-1.63-1.531-1.905-.16-.275-.017-.424.12-.56.123-.123.275-.32.413-.48.138-.16.183-.274.275-.457.09-.183.045-.343-.023-.48-.069-.137-.617-1.49-.847-2.04-.22-.534-.448-.462-.617-.47l-.525-.008Z",
+  },
+  {
+    label: "LinkedIn",
+    href: contact.linkedin,
+    path: "M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-1.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94V9.13H5.5v9.37h2.77Z",
+  },
+  {
+    label: "GitHub",
+    href: contact.github,
+    path: "M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10Z",
+  },
+];
 
 export function Portfolio() {
   const [steamActive, setSteamActive] = useState(false);
@@ -29,7 +62,7 @@ export function Portfolio() {
   return (
     <div className="relative">
       <Nav />
-      <div>
+      <main id="main-content">
 
     <section
       id="home"
@@ -39,7 +72,7 @@ export function Portfolio() {
       <div className="relative mx-auto w-full max-w-6xl pt-16">
         <div className="w-full md:max-w-[52%]">
         <p
-          className="hero-in mb-6 font-mono text-[11px] tracking-[0.28em] text-mint uppercase"
+          className="hero-in mb-6 font-mono text-[11px] tracking-[0.28em] text-mint-text uppercase"
           style={{ "--d": "0.1s" } as React.CSSProperties}
         >
           Android & Web Developer
@@ -57,7 +90,7 @@ export function Portfolio() {
           {skills.map((skill, i) => (
             <span
               key={skill.name}
-              className="hero-in group/pill rounded-full border border-paper/20 bg-paper/8 px-3 py-1 font-mono text-[11px] tracking-[0.12em] text-paper/85 transition-all duration-200 cursor-default"
+              className="hero-in group/pill rounded-full border border-paper/20 bg-paper/8 px-3 py-1 font-mono text-[11px] tracking-[0.12em] text-paper/85 transition-all duration-200 cursor-default hover:[color:var(--pill-color)] hover:[border-color:var(--pill-color-border)] hover:[background-color:var(--pill-color-bg)]"
               style={
                 {
                   "--d": `${(0.95 + i * 0.05).toFixed(2)}s`,
@@ -66,25 +99,11 @@ export function Portfolio() {
                   "--pill-color-border": skill.color + "80",
                 } as React.CSSProperties
               }
-              onMouseEnter={(e) => {
-                const el = e.currentTarget;
-                el.style.color = skill.color;
-                el.style.borderColor = skill.color + "80";
-                el.style.backgroundColor = skill.color + "1a";
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget;
-                el.style.color = "";
-                el.style.borderColor = "";
-                el.style.backgroundColor = "";
-              }}
             >
               {skill.name}
             </span>
           ))}
         </div>
-        <p className="mt-6 flex items-center gap-2 font-mono text-[11px] tracking-[0.16em] text-muted uppercase">
-        </p>
         <a
           href="#about"
           className="hero-in mt-14 inline-flex items-center gap-3 text-[11px] tracking-[0.22em] text-muted uppercase"
@@ -151,7 +170,7 @@ export function Portfolio() {
         <div className="mx-auto grid w-full max-w-6xl gap-12 py-24 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
           <Reveal delay={0}>
             <div>
-              <p className="font-mono text-[11px] tracking-[0.28em] text-mint uppercase">
+              <p className="font-mono text-[11px] tracking-[0.28em] text-mint-text uppercase">
                 02 — About
               </p>
               <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.04em] md:text-5xl">
@@ -195,7 +214,7 @@ export function Portfolio() {
                 {/* top accent line */}
                 <span className="block h-[2px] w-8 bg-lime/40 mb-5 transition-all duration-300 group-hover:w-14 group-hover:bg-lime" />
 
-                <span className="font-mono text-[10px] tracking-[0.22em] text-lime/70 uppercase">{item.tag}</span>
+                <span className="font-mono text-[10px] tracking-[0.22em] text-lime-text-dim uppercase">{item.tag}</span>
                 <h3 className="mt-2 font-display text-xl tracking-[-0.03em] transition-colors group-hover:text-paper">
                   {item.title}
                 </h3>
@@ -220,20 +239,19 @@ export function Portfolio() {
                         <rect x="112" y="196" width="28" height="44" rx="14" fill="currentColor"/>
                       </svg>
                     ) : icon.type === "svg" ? (
-                      <svg key={icon.label} viewBox="0 0 24 24" className="h-[22px] w-[22px] opacity-25 group-hover:opacity-40 transition-opacity" fill={icon.color} aria-label={icon.label}>
+                      <svg key={icon.label} viewBox="0 0 24 24" className="h-[22px] w-[22px] opacity-25 group-hover:opacity-40 transition-opacity" fill={icon.color}>
                         <path d={icon.path} />
                       </svg>
                     ) : (
-                      <img
+                      <Image
                         key={icon.label}
-                        src={`https://cdn.simpleicons.org/${icon.slug}/${icon.color.replace("#", "")}`}
-                        alt={icon.label}
-                        title={icon.label}
+                        src={`/icons/si/${icon.slug}.svg`}
+                        alt=""
                         width={22}
                         height={22}
+                        unoptimized
                         className="h-[22px] w-[22px] transition-opacity group-hover:opacity-40"
-                        style={{ opacity: (icon as { opacity?: number }).opacity ?? 0.25 }}
-                        loading="lazy"
+                        style={{ opacity: icon.opacity ?? 0.25 }}
                       />
                     )
                   )}
@@ -266,7 +284,7 @@ export function Portfolio() {
         <div className="mx-auto w-full max-w-6xl py-24">
           <Reveal delay={0}>
             <div className="border-l-4 border-lime pl-4">
-              <p className="font-mono text-[11px] tracking-[0.28em] text-mint uppercase">
+              <p className="font-mono text-[11px] tracking-[0.28em] text-mint-text uppercase">
                 03 — Projects
               </p>
               <h2 className="mt-3 font-display text-5xl md:text-6xl font-semibold tracking-[-0.04em]">
@@ -276,11 +294,13 @@ export function Portfolio() {
           </Reveal>
           <Reveal delay={0.12}>
             <ul className="mt-14 divide-y divide-paper/10 border-y border-paper/10">
-            {projects.map((project) => (
+            {projects.map((project) => {
+              const live = project.href !== "#";
+              return (
               <li key={project.title}>
                 <ExternalLink
                   href={project.href}
-                  className="group relative grid gap-2 py-6 md:grid-cols-[5.5rem_1.2fr_0.9fr_1.4fr] md:items-baseline overflow-hidden"
+                  className={`${live ? "group " : ""}relative grid gap-2 py-6 md:grid-cols-[5.5rem_1.2fr_0.9fr_1.4fr] md:items-baseline`}
                   style={{ "--project-accent": project.accent } as React.CSSProperties}
                 >
                   {/* icon overlay — always faintly visible at bottom-right, brightens on hover */}
@@ -292,12 +312,12 @@ export function Portfolio() {
                     <span className="absolute inset-0" style={{background: `radial-gradient(ellipse 70% 90% at 100% 50%, ${project.glow}, transparent)`}} />
                     {/* icon or initials badge */}
                     {project.icon ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={project.icon}
                         alt=""
+                        width={64}
+                        height={64}
                         className="relative z-10 h-16 w-16 rounded-[22%] shadow-md opacity-20 group-hover:opacity-60 transition-opacity duration-500 bg-paper/10"
-                        loading="lazy"
                       />
                     ) : (
                       <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-[22%] font-display text-base font-bold tracking-tight transition-all duration-500"
@@ -308,7 +328,7 @@ export function Portfolio() {
                     )}
                   </span>
 
-                  <span className="font-mono text-[11px] text-muted flex items-center">
+                  <span className="relative font-mono text-[11px] text-muted flex items-center">
                     <span
                       className="inline-block h-2 w-2 rounded-full mr-2 md:hidden flex-shrink-0"
                       style={{background: project.accent}}
@@ -316,22 +336,24 @@ export function Portfolio() {
                     />
                     {project.year}
                   </span>
-                  <h3 className="font-display text-2xl tracking-[-0.03em] transition-colors duration-300 group-hover:[color:var(--project-accent)]">
+                  <h3 className="relative font-display text-2xl tracking-[-0.03em] transition-colors duration-300 group-hover:[color:var(--project-accent)]">
                     {project.title}
+                    {!live && <span className="wip-badge" aria-hidden="true">soon</span>}
                   </h3>
-                  <p className="text-xs tracking-[0.14em] uppercase transition-colors duration-300 group-hover:[color:var(--project-accent)]" style={{ color: project.accent, opacity: 0.75 }}>
+                  <p className="relative text-xs tracking-[0.14em] uppercase transition-colors duration-300 group-hover:[color:var(--project-accent)]" style={{ color: project.accent, opacity: 0.75 }}>
                     {project.kind}
                   </p>
-                  <p className="text-sm leading-6 text-muted">{project.copy}</p>
-                  <span className="mt-3 md:mt-0 col-span-full md:col-auto flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] uppercase opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-40 transition-opacity duration-200" style={{ color: project.accent }}>
-                    See details
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
-                      <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </span>
+                  <p className="relative text-sm leading-6 text-muted">{project.copy}</p>
+                  {live && (
+                    <SeeDetails
+                      className="relative mt-3 md:mt-0 col-span-full md:col-auto gap-1.5"
+                      style={{ color: project.accent }}
+                    />
+                  )}
                 </ExternalLink>
               </li>
-            ))}
+              );
+            })}
             </ul>
           </Reveal>
         </div>
@@ -343,7 +365,7 @@ export function Portfolio() {
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           {/* orbit ring */}
-          <svg viewBox="0 0 320 320" fill="none" aria-hidden="true" className="absolute" style={{right: '-6%', top: '5%', width: 'min(38vw, 340px)', opacity: 0.08, animation: 'spin-slow 32s linear infinite', transformOrigin: '50% 50%'}}>
+          <svg viewBox="0 0 320 320" fill="none" aria-hidden="true" className="absolute spin-slow" style={{right: '-6%', top: '5%', width: 'min(38vw, 340px)', opacity: 0.08}}>
             <circle cx="160" cy="160" r="148" stroke="var(--paper)" strokeWidth="1.2" strokeDasharray="10 7"/>
             <circle cx="160" cy="12" r="4" fill="var(--paper)" opacity="0.6"/>
           </svg>
@@ -356,7 +378,7 @@ export function Portfolio() {
         <div className="mx-auto w-full max-w-6xl py-24">
           <Reveal delay={0}>
             <div>
-              <p className="font-mono text-[11px] tracking-[0.28em] text-mint uppercase">
+              <p className="font-mono text-[11px] tracking-[0.28em] text-mint-text uppercase">
                 04 — Training
               </p>
               <h2 className="mt-3 font-display text-4xl font-semibold tracking-[-0.04em]">
@@ -366,35 +388,34 @@ export function Portfolio() {
           </Reveal>
           <Reveal delay={0.12}>
             <ul className="mt-10 grid gap-px bg-paper/10 sm:grid-cols-2">
-            {certs.map((cert) => (
+            {certs.map((cert) => {
+              const live = cert.href !== "#";
+              return (
               <li key={cert.title} className="bg-snow">
                 <ExternalLink
                   href={cert.href}
-                  className="group relative block overflow-hidden border-b border-paper/8 p-7 transition-all hover:bg-ink/[0.03]"
+                  className={`${live ? "group " : ""}relative block overflow-hidden border-b border-paper/8 p-7 transition-all ${live ? "hover:bg-ink/[0.03] " : ""}focus-visible:-outline-offset-3`}
                 >
                   {/* left border accent on hover */}
                   <span className="absolute left-0 top-0 h-full w-[3px] bg-lime scale-y-0 origin-top transition-transform duration-300 group-hover:scale-y-100" aria-hidden="true" />
 
-                  <p className="font-mono text-[10px] tracking-[0.22em] text-lime uppercase">
+                  <p className="font-mono text-[10px] tracking-[0.22em] text-lime-text uppercase">
                     {cert.issuer}
                   </p>
-                  <h3 className="mt-3 font-display text-2xl tracking-[-0.03em] transition-colors group-hover:text-lime">
+                  <h3 className="mt-3 font-display text-2xl tracking-[-0.03em] transition-colors group-hover:text-lime-text">
                     {cert.title}
+                    {!live && <span className="wip-badge" aria-hidden="true">soon</span>}
                   </h3>
                   <div className="mt-5 flex items-center gap-3">
                     <span className="font-mono text-[11px] text-muted">{cert.year}</span>
                     <span className="h-px flex-1 bg-paper/8" />
-                    <span className="font-mono text-[10px] tracking-[0.1em] text-muted/60">{cert.location}</span>
-                    <span className="flex items-center gap-1 font-mono text-[10px] tracking-[0.16em] text-lime uppercase opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-40 transition-opacity duration-200">
-                      See details
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
-                        <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </span>
+                    <span className="font-mono text-[10px] tracking-[0.1em] text-muted">{cert.location}</span>
+                    {live && <SeeDetails className="gap-1 text-lime-text" />}
                   </div>
                 </ExternalLink>
               </li>
-            ))}
+              );
+            })}
             </ul>
           </Reveal>
         </div>
@@ -403,7 +424,7 @@ export function Portfolio() {
       <footer
         id="contact"
         className="snap-section relative flex items-end border-t border-paper/8 px-6 pb-10 md:px-12"
-        style={{ contain: "layout paint", willChange: "transform" }}
+        style={{ contain: "layout paint" }}
       >
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
 
@@ -418,13 +439,13 @@ export function Portfolio() {
           </svg>
 
           {/* large spinning orbit ring — top left */}
-          <svg viewBox="0 0 400 400" fill="none" aria-hidden="true" className="absolute" style={{left: '-8%', top: '-10%', width: 'min(55vw, 420px)', opacity: 0.18, animation: 'spin-slow 32s linear infinite', transformOrigin: '50% 50%'}}>
+          <svg viewBox="0 0 400 400" fill="none" aria-hidden="true" className="absolute spin-slow" style={{left: '-8%', top: '-10%', width: 'min(55vw, 420px)', opacity: 0.18}}>
             <circle cx="200" cy="200" r="188" stroke="var(--lime)" strokeWidth="1" strokeDasharray="12 8"/>
             <circle cx="200" cy="12" r="5" fill="var(--lime)" opacity="0.8"/>
           </svg>
 
           {/* smaller reverse orbit ring — bottom right */}
-          <svg viewBox="0 0 260 260" fill="none" aria-hidden="true" className="absolute" style={{right: '18%', bottom: '-8%', width: 'min(32vw, 260px)', opacity: 0.14, animation: 'spin-slow 20s linear infinite reverse', transformOrigin: '50% 50%'}}>
+          <svg viewBox="0 0 260 260" fill="none" aria-hidden="true" className="absolute spin-slow-reverse" style={{right: '18%', bottom: '-8%', width: 'min(32vw, 260px)', opacity: 0.14}}>
             <circle cx="130" cy="130" r="120" stroke="var(--mint)" strokeWidth="1" strokeDasharray="6 5"/>
             <circle cx="130" cy="10" r="3.5" fill="var(--mint)" opacity="0.7"/>
           </svg>
@@ -453,7 +474,7 @@ export function Portfolio() {
           </svg>
 
           {/* code snippet frame — bottom center */}
-          <svg viewBox="0 0 140 52" fill="none" aria-hidden="true" className="absolute" style={{left: '50%', bottom: '8%', transform: 'translateX(-50%)', width: 'min(18vw, 130px)', opacity: 0.2, animation: 'fade-drift 9s ease-in-out infinite'}}>
+          <svg viewBox="0 0 140 52" fill="none" aria-hidden="true" className="absolute fade-drift" style={{left: '50%', bottom: '8%', transform: 'translateX(-50%)', width: 'min(18vw, 130px)', opacity: 0.2}}>
             <rect x="2" y="2" width="136" height="48" rx="8" stroke="var(--lime)" strokeWidth="1.2" strokeDasharray="4 3"/>
             <text x="12" y="22" fontFamily="monospace" fontSize="10" fill="var(--lime)" opacity="0.9">let&apos;s build()</text>
             <text x="12" y="38" fontFamily="monospace" fontSize="10" fill="var(--mint)" opacity="0.8">{`{ together }`}</text>
@@ -476,7 +497,7 @@ export function Portfolio() {
         <div className="mx-auto w-full max-w-6xl py-24">
           <Reveal delay={0}>
             <div>
-              <p className="font-mono text-[11px] tracking-[0.28em] text-mint uppercase">
+              <p className="font-mono text-[11px] tracking-[0.28em] text-mint-text uppercase">
                 05 — Contact
               </p>
               <h2 className="mt-4 font-display text-[clamp(2.4rem,7vw,6rem)] leading-[0.9] font-semibold tracking-[-0.05em] overflow-hidden" style={{ contain: "layout" }}>
@@ -511,7 +532,7 @@ export function Portfolio() {
               }
               reserve={[
                 "Currently open to part-time remote roles and mobile app commissions · Based in Depok, Indonesia",
-                "Currently open to (but not limited) Valorant and Monster Hunter parties · Based in Depok, Indonesia",
+                "Currently open (but not limited) to Valorant and Monster Hunter parties · Based in Depok, Indonesia",
               ]}
             />
           </p>
@@ -526,41 +547,25 @@ export function Portfolio() {
                 data-away={steamActive}
                 className="contact-row col-start-1 row-start-1 flex flex-wrap items-center gap-x-8 gap-y-3 text-base text-paper/75"
               >
-                <a className="hover:text-lime transition-colors" href={`mailto:${contact.email}`}>
+                <a className="hover:text-lime-text transition-colors" href={`mailto:${contact.email}`}>
                   {contact.email}
                 </a>
-                <span className="text-paper/20">|</span>
-                <ExternalLink
-                  className="text-paper/75 hover:text-lime transition-colors"
-                  href={contact.whatsapp}
-                  aria-label="WhatsApp"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12.001 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.424A9.955 9.955 0 0 0 12.001 22C17.524 22 22 17.523 22 12S17.524 2 12.001 2Zm0 1.8a8.2 8.2 0 1 1 0 16.4 8.2 8.2 0 0 1 0-16.4Zm-3.39 3.707c-.207 0-.43.003-.62.012-.198.01-.476.074-.727.35-.252.277-.962.94-.962 2.29 0 1.35.984 2.655 1.122 2.84.137.183 1.907 3.037 4.69 4.136.655.25 1.167.4 1.566.51.658.185 1.258.16 1.732.097.528-.07 1.627-.664 1.857-1.306.23-.64.23-1.19.16-1.305-.068-.114-.252-.183-.528-.32-.277-.137-1.637-.808-1.89-.9-.252-.092-.435-.137-.617.137-.183.275-.71.9-.87 1.085-.16.183-.32.206-.596.069-.275-.138-1.162-.428-2.213-1.365-.818-.73-1.37-1.63-1.531-1.905-.16-.275-.017-.424.12-.56.123-.123.275-.32.413-.48.138-.16.183-.274.275-.457.09-.183.045-.343-.023-.48-.069-.137-.617-1.49-.847-2.04-.22-.534-.448-.462-.617-.47l-.525-.008Z"/>
-                  </svg>
-                </ExternalLink>
-                <span className="text-paper/20">|</span>
-                <ExternalLink
-                  className="text-paper/75 hover:text-lime transition-colors"
-                  href={contact.linkedin}
-                  aria-label="LinkedIn"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-1.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94V9.13H5.5v9.37h2.77Z"/>
-                  </svg>
-                </ExternalLink>
-                <span className="text-paper/20">|</span>
-                <ExternalLink
-                  className="text-paper/75 hover:text-lime transition-colors"
-                  href={contact.github}
-                  aria-label="GitHub"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10Z"/>
-                  </svg>
-                </ExternalLink>
+                {CONTACT_LINKS.map((link) => (
+                  <React.Fragment key={link.label}>
+                    <span className="text-paper/20">|</span>
+                    <ExternalLink
+                      className="text-paper/75 hover:text-lime-text transition-colors"
+                      href={link.href}
+                      aria-label={link.label}
+                    >
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d={link.path} />
+                      </svg>
+                    </ExternalLink>
+                  </React.Fragment>
+                ))}
                 <a
-                  className="inline-flex items-center gap-2 border border-paper/20 px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-colors hover:border-lime hover:text-lime"
+                  className="inline-flex items-center gap-2 border border-paper/20 px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-colors hover:border-lime hover:text-lime-text"
                   href={contact.cv}
                   download
                 >
@@ -588,7 +593,7 @@ export function Portfolio() {
           </Reveal>
         </div>
       </footer>
-    </div>
+    </main>
     </div>
   );
 }

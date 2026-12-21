@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { contact } from "@/lib/content";
 import { GlitchText } from "@/components/glitch-text";
 
@@ -14,12 +15,12 @@ export function DiscordTag({ active, className = "" }: Props) {
       aria-hidden={!active}
       className={`pointer-events-none flex items-center gap-3 text-base text-paper/75 ${className}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="https://cdn.simpleicons.org/discord/5865F2"
+      <Image
+        src="/icons/si/discord.svg"
         alt=""
         width={22}
         height={22}
+        unoptimized
         className="h-[22px] w-[22px]"
         style={{
           opacity: active ? 1 : 0,

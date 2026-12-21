@@ -2,24 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { roles } from "@/lib/content";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 export function Typewriter() {
+  const reduced = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [text, setText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = window.setTimeout(() => setArmed(true), reduced ? 0 : 1680);
     return () => window.clearTimeout(start);
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
     if (!armed) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     if (reduced) {
-      setText(roles[index]);
       const hold = window.setTimeout(
         () => setIndex((i) => (i + 1) % roles.length),
         index === roles.length - 1 ? 4200 : 2400,
@@ -29,7 +29,6 @@ export function Typewriter() {
 
     const full = roles[index];
     const atEnd = !deleting && text === full;
-    const atStart = deleting && text.length === 0;
 
     if (atEnd) {
       const isLast = index === roles.length - 1;
@@ -40,29 +39,32 @@ export function Typewriter() {
       return () => window.clearTimeout(hold);
     }
 
-    if (atStart) {
-      setDeleting(false);
-      setIndex((i) => (i + 1) % roles.length);
-      return;
-    }
-
     const delay = deleting ? 26 : 54;
     const tick = window.setTimeout(() => {
-      const next = deleting
-        ? full.slice(0, text.length - 1)
-        : full.slice(0, text.length + 1);
-      setText(next);
+      if (deleting && text.length <= 1) {
+        // fully erased: move on to the next role
+        setText("");
+        setDeleting(false);
+        setIndex((i) => (i + 1) % roles.length);
+        return;
+      }
+      setText(
+        deleting
+          ? full.slice(0, text.length - 1)
+          : full.slice(0, text.length + 1),
+      );
     }, delay);
-
     return () => window.clearTimeout(tick);
-  }, [armed, deleting, index, text]);
+  }, [armed, reduced, deleting, index, text]);
+
+  const shown = armed && reduced ? roles[index] : text;
 
   return (
     <p
       className="mt-5 min-h-[1.6em] max-w-[42rem] text-[clamp(1rem,2.4vw,1.45rem)] font-normal tracking-[-0.01em] text-paper/72"
       aria-live="polite"
     >
-      <span>{text}</span>
+      <span>{shown}</span>
       {armed ? <span className="type-cursor" aria-hidden="true" /> : null}
     </p>
   );
